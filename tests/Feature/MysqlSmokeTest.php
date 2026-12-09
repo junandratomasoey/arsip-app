@@ -155,6 +155,30 @@ class MysqlSmokeTest extends TestCase
         $this->get('/dashboard')->assertOk()->assertSee('Kelengkapan Arsip')->assertSee('Tanpa softfile')->assertSee('Tanpa hardcopy');
     }
 
+    public function test_regency_cleanup_keeps_information(): void
+    {
+        $a = Work::create(['code' => 'RG-1', 'name' => 'A', 'regency' => 'Kab. Kupang', 'visibility' => 'public']);
+        $b = Work::create(['code' => 'RG-2', 'name' => 'B', 'regency' => 'Kab Kupang', 'visibility' => 'public']);
+        $c = Work::create(['code' => 'RG-3', 'name' => 'C', 'regency' => 'Pulau Timor', 'location_description' => 'Hulu sungai', 'visibility' => 'public']);
+        $d = Work::create(['code' => 'RG-4', 'name' => 'D', 'regency' => 'Manggarai Barat, Manggarai Timur', 'visibility' => 'public']);
+        $e = Work::create(['code' => 'RG-5', 'name' => 'E', 'regency' => '-', 'visibility' => 'public']);
+
+        \App\Support\WilayahNtt::normalizeWorks();
+        \App\Support\WilayahNtt::normalizeWorks(); // aman diulang
+
+        $this->assertSame('Kabupaten Kupang', $a->fresh()->regency);
+        $this->assertSame('Kabupaten Kupang', $b->fresh()->regency);
+        $this->assertNull($c->fresh()->regency);
+        $this->assertSame('Hulu sungai; Lokasi: Pulau Timor', $c->fresh()->location_description);
+        $this->assertSame('Kabupaten Manggarai Barat', $d->fresh()->regency);
+        $this->assertSame('Lokasi: Manggarai Barat, Manggarai Timur', $d->fresh()->location_description);
+        $this->assertNull($e->fresh()->regency);
+        $this->assertNull($e->fresh()->location_description);
+
+        // Beranda menghitung kabupaten/kota resmi saja: Kupang + Manggarai Barat = 2.
+        $this->get('/')->assertOk()->assertSee('data-count-to="2"', false);
+    }
+
     public function test_work_location_helpers_on_mysql(): void
     {
         ['work' => $work, 'location' => $location] = $this->sampleData();

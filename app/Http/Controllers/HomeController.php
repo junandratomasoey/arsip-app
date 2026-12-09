@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Document;
 use App\Models\Work;
 use App\Models\WorkType;
+use App\Support\WilayahNtt;
 use Illuminate\View\View;
 
 /**
@@ -21,7 +22,8 @@ class HomeController extends Controller
         $stats = [
             'works' => Work::public()->count(),
             'documents' => Document::public()->whereIn('work_id', $publicWorkIds)->count(),
-            'regencies' => Work::public()->whereNotNull('regency')->where('regency', '!=', '')->distinct()->count('regency'),
+            // Hanya nama kabupaten/kota resmi NTT yang dihitung.
+            'regencies' => Work::public()->whereIn('regency', WilayahNtt::REGENCIES)->distinct()->count('regency'),
         ];
 
         $latestWorks = Work::public()

@@ -114,6 +114,7 @@ new #[Layout('layouts.app')] class extends Component
             $this->selectedTagIds = $this->work->tags()->pluck('tags.id')->all();
         } else {
             abort_unless(auth()->user()->can('work.create'), 403);
+            $this->province = \App\Support\WilayahNtt::PROVINCE;
         }
 
         $this->workTypeOptions = WorkType::where('is_active', true)->orderBy('order_column')->get()
@@ -332,7 +333,17 @@ new #[Layout('layouts.app')] class extends Component
                     </div>
                     <div>
                         <x-input-label for="regency" value="Kabupaten/Kota" />
-                        <x-text-input wire:model="regency" id="regency" type="text" class="mt-1 block w-full" />
+                        {{-- Pilihan baku 22 kabupaten/kota NTT supaya penulisan seragam;
+                             nilai lama yang tidak baku tetap ditampilkan agar tidak hilang. --}}
+                        <x-select-input wire:model="regency" id="regency" class="mt-1 block w-full">
+                            <option value="">- Pilih kabupaten/kota -</option>
+                            @if ($regency !== '' && ! \App\Support\WilayahNtt::isOfficial($regency))
+                                <option value="{{ $regency }}">{{ $regency }} (penulisan lama)</option>
+                            @endif
+                            @foreach (\App\Support\WilayahNtt::REGENCIES as $name)
+                                <option value="{{ $name }}">{{ $name }}</option>
+                            @endforeach
+                        </x-select-input>
                     </div>
                     <div>
                         <x-input-label for="district" value="Kecamatan" />
