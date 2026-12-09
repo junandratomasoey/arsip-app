@@ -197,44 +197,59 @@ new #[Layout('layouts.app')] class extends Component
             </div>
         </div>
 
-        <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200 text-sm">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Cover</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Kode</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Nama Pekerjaan</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Jenis</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Satker</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">PPK</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Tahun</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Kelengkapan Arsip</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-500 uppercase text-xs">Status</th>
-                        <th class="px-4 py-2 text-right font-medium text-gray-500 uppercase text-xs">Aksi</th>
+        {{--
+            Tabel dibuat ringkas: kode, jenis & tahun digabung di kolom
+            Pekerjaan; Satker & PPK digabung jadi satu kolom; aksi berupa
+            ikon dengan tooltip. Kolom Aksi menempel di kanan (sticky), jadi
+            tetap terlihat walaupun tabel harus digulir ke samping.
+        --}}
+        <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                    <tr class="text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                        <th class="px-4 py-3">Pekerjaan</th>
+                        <th class="px-4 py-3 hidden md:table-cell">Satker / PPK</th>
+                        <th class="px-4 py-3">Kelengkapan</th>
+                        <th class="px-4 py-3 hidden lg:table-cell">Status</th>
+                        <th class="px-4 py-3 text-right sticky right-0 bg-gray-50 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($works as $work)
-                        <tr>
-                            <td class="px-4 py-2">
-                                @if ($work->coverUrl())
-                                    <img src="{{ $work->coverUrl() }}" alt="" loading="lazy" class="h-12 w-12 rounded-md object-cover border border-gray-200">
-                                @else
-                                    <div class="h-12 w-12 rounded-md bg-gray-100 border border-gray-200 flex items-center justify-center text-[10px] text-gray-400" title="Belum ada cover">-</div>
-                                @endif
+                        <tr wire:key="work-row-{{ $work->id }}" class="group hover:bg-pu-navy-50/40">
+                            <td class="px-4 py-3 min-w-[18rem]">
+                                <div class="flex items-start gap-3">
+                                    @if ($work->coverUrl())
+                                        <img src="{{ $work->coverUrl() }}" alt="" loading="lazy" class="h-14 w-11 shrink-0 rounded-md object-cover ring-1 ring-gray-200">
+                                    @else
+                                        <div class="h-14 w-11 shrink-0 rounded-md bg-gray-100 ring-1 ring-gray-200 flex items-center justify-center" title="Belum ada cover">
+                                            <img src="{{ asset('images/logo-pu-mark-192.png') }}" alt="" class="h-5 w-5 opacity-30">
+                                        </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] text-gray-400 whitespace-nowrap">
+                                            {{ $work->code }}
+                                            @if ($work->isPublic())
+                                                <span class="ml-1 align-middle text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 bg-emerald-100 text-emerald-700" title="Tampil di Perpustakaan Publik">Publik</span>
+                                            @endif
+                                        </p>
+                                        <a href="{{ route('admin.works.edit', $work) }}" wire:navigate class="block font-semibold text-gray-900 leading-snug hover:text-pu-navy-600 line-clamp-2" title="{{ $work->name }}">{{ $work->name }}</a>
+                                        <p class="mt-0.5 text-xs text-gray-500">
+                                            {{ collect([$work->workType?->name, $work->fiscal_year ? 'TA ' . $work->fiscal_year : null])->filter()->implode(' · ') ?: '-' }}
+                                        </p>
+                                        {{-- Di layar kecil Satker/PPK & Status ikut di sini karena kolomnya disembunyikan --}}
+                                        <p class="mt-0.5 text-xs text-gray-400 md:hidden">{{ $work->satkerUnit?->name ?? '-' }}</p>
+                                        @if ($work->workStatus)
+                                            <span class="lg:hidden mt-1 inline-block text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 bg-pu-navy-100 text-pu-navy-700">{{ $work->workStatus->name }}</span>
+                                        @endif
+                                    </div>
+                                </div>
                             </td>
-                            <td class="px-4 py-2 text-gray-500 whitespace-nowrap">{{ $work->code }}</td>
-                            <td class="px-4 py-2 text-gray-900">
-                                {{ $work->name }}
-                                @if ($work->isPublic())
-                                    <span class="ml-1 align-middle text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 bg-emerald-100 text-emerald-700" title="Tampil di Perpustakaan Publik">Publik</span>
-                                @endif
+                            <td class="px-4 py-3 hidden md:table-cell min-w-[11rem] max-w-[15rem]">
+                                <p class="text-gray-700 leading-snug line-clamp-2" title="{{ $work->satkerUnit?->name }}">{{ $work->satkerUnit?->name ?? '-' }}</p>
+                                <p class="text-xs text-gray-400 truncate" title="{{ $work->ppkUnit?->name }}">{{ $work->ppkUnit?->name ?? '-' }}</p>
                             </td>
-                            <td class="px-4 py-2 text-gray-500 whitespace-nowrap">{{ $work->workType?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-gray-500 whitespace-nowrap">{{ $work->satkerUnit?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-gray-500 whitespace-nowrap">{{ $work->ppkUnit?->name ?? '-' }}</td>
-                            <td class="px-4 py-2 text-gray-500 whitespace-nowrap">{{ $work->fiscal_year ?? '-' }}</td>
-                            <td class="px-4 py-2 whitespace-nowrap">
+                            <td class="px-4 py-3 whitespace-nowrap">
                                 @if ($work->documents_count === 0)
                                     <span class="text-xs text-gray-400 italic">Belum ada dokumen</span>
                                 @else
@@ -255,7 +270,7 @@ new #[Layout('layouts.app')] class extends Component
                                     </div>
                                 @endif
                             </td>
-                            <td class="px-4 py-2 whitespace-nowrap">
+                            <td class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">
                                 @if ($work->workStatus)
                                     <span class="text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 bg-pu-navy-100 text-pu-navy-700">
                                         {{ $work->workStatus->name }}
@@ -264,22 +279,36 @@ new #[Layout('layouts.app')] class extends Component
                                     <span class="text-gray-400">-</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-2 text-right space-x-3 text-xs whitespace-nowrap">
-                                @can('document.view')
-                                    <a href="{{ route('admin.works.documents', $work) }}" wire:navigate class="text-pu-navy-600 hover:underline">dokumen</a>
-                                @endcan
-                                <a href="{{ route('admin.works.locations', $work) }}" wire:navigate class="text-pu-navy-600 hover:underline">lokasi</a>
-                                @can('work.update')
-                                    <a href="{{ route('admin.works.edit', $work) }}" wire:navigate class="text-pu-navy-600 hover:underline">ubah</a>
-                                @endcan
-                                @can('work.delete')
-                                    <button type="button" wire:click="confirmDelete('{{ $work->id }}')" class="text-red-600 hover:underline">hapus</button>
-                                @endcan
+                            <td class="px-3 py-3 sticky right-0 bg-white group-hover:bg-[#f7f8fc] shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
+                                <div class="flex items-center justify-end gap-1">
+                                    @can('document.view')
+                                        <a href="{{ route('admin.works.documents', $work) }}" wire:navigate title="Dokumen" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-pu-navy-600 hover:bg-pu-navy-100">
+                                            <span class="sr-only">Dokumen</span>
+                                            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg>
+                                        </a>
+                                    @endcan
+                                    <a href="{{ route('admin.works.locations', $work) }}" wire:navigate title="Lokasi / peta" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-pu-navy-600 hover:bg-pu-navy-100">
+                                        <span class="sr-only">Lokasi</span>
+                                        <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                                    </a>
+                                    @can('work.update')
+                                        <a href="{{ route('admin.works.edit', $work) }}" wire:navigate title="Ubah" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-pu-navy-600 hover:bg-pu-navy-100">
+                                            <span class="sr-only">Ubah</span>
+                                            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>
+                                        </a>
+                                    @endcan
+                                    @can('work.delete')
+                                        <button type="button" wire:click="confirmDelete('{{ $work->id }}')" title="Hapus" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-600 hover:bg-red-50">
+                                            <span class="sr-only">Hapus</span>
+                                            <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+                                        </button>
+                                    @endcan
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="px-4 py-6 text-center text-gray-400 italic">Belum ada data pekerjaan.</td>
+                            <td colspan="5" class="px-4 py-6 text-center text-gray-400 italic">Belum ada data pekerjaan.</td>
                         </tr>
                     @endforelse
                 </tbody>
