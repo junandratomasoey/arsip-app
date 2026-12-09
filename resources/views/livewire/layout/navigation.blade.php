@@ -25,7 +25,13 @@ new class extends Component
          bawah ini, bukan panel tetap seperti di layar besar. --}}
     <div class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 bg-white px-4 py-3 shadow">
         <a href="{{ route('dashboard') }}" wire:navigate>
-            <img src="{{ asset('images/logo-kemenpu-compact.png') }}" alt="Kementerian PU" class="h-7 w-auto">
+            <span class="flex items-center gap-3">
+                <img src="{{ asset('images/logo-kemenpu-vertical.png') }}" alt="Kementerian PU" class="h-10 w-auto">
+                <span class="leading-tight">
+                    <span class="block text-sm font-extrabold text-pu-navy">SIARPU NT II</span>
+                    <span class="block text-[11px] text-gray-500">BBWS Nusa Tenggara II</span>
+                </span>
+            </span>
         </a>
 
         <button type="button" @click="mobileOpen = true" class="p-2 -mr-2 text-pu-navy-500 hover:text-pu-navy-700">
@@ -51,7 +57,7 @@ new class extends Component
             class="fixed inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-pu-navy-500"
         >
             <div class="flex items-center justify-between bg-white px-4 py-4">
-                <img src="{{ asset('images/logo-kemenpu-compact.png') }}" alt="Kementerian PU" class="h-8 w-auto">
+                <img src="{{ asset('images/logo-kemenpu-vertical.png') }}" alt="Kementerian PU" class="h-16 w-auto">
 
                 <button type="button" @click="mobileOpen = false" class="p-2 -mr-2 text-pu-navy-500 hover:text-pu-navy-700">
                     <span class="sr-only">{{ __('Tutup menu') }}</span>
@@ -69,9 +75,9 @@ new class extends Component
 
     {{-- Panel sidebar tetap untuk layar besar --}}
     <div class="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col bg-pu-navy-500">
-        <div class="bg-white px-4 py-5">
-            <a href="{{ route('dashboard') }}" wire:navigate>
-                <img src="{{ asset('images/logo-kemenpu-compact.png') }}" alt="Kementerian PU" class="h-9 w-auto">
+        <div class="bg-white px-4 py-4">
+            <a href="{{ route('dashboard') }}" wire:navigate class="flex justify-center">
+                <img src="{{ asset('images/logo-kemenpu-vertical.png') }}" alt="Kementerian PU" class="h-24 w-auto">
             </a>
         </div>
 
