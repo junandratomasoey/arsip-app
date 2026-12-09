@@ -9,28 +9,21 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=manrope:400,500,600,700,800&display=swap" rel="stylesheet" />
+        <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-gray-50 text-gray-900">
+    <body class="font-sans antialiased pu-page-bg text-slate-800">
         <div class="min-h-screen flex flex-col">
-            <header class="bg-white border-b border-gray-200">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
-                    <a href="{{ route('public.library.index') }}" wire:navigate class="flex items-baseline gap-2">
-                        <span class="font-semibold text-gray-800">Perpustakaan Digital Arsip Pekerjaan</span>
-                        <span class="hidden sm:inline text-xs text-gray-400">BBWS Nusa Tenggara II</span>
-                    </a>
-                    @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="text-sm text-gray-500 hover:text-gray-700 whitespace-nowrap">Login Staf</a>
-                    @endif
-                </div>
-            </header>
+            @include('partials.public.header')
 
             @if (isset($header))
-                <div class="bg-white border-b border-gray-100">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-br from-white via-white to-pu-navy-50">
+                    <div class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-pu-gold/10 blur-2xl pu-float" aria-hidden="true"></div>
+                    <x-pu-wave class="bottom-0 h-12" />
+                    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 anim-up">
                         {{ $header }}
                     </div>
                 </div>
@@ -42,9 +35,7 @@
                 </div>
             </main>
 
-            <footer class="border-t border-gray-200 py-6 text-center text-xs text-gray-400">
-                Balai Besar Wilayah Sungai Nusa Tenggara II
-            </footer>
+            @include('partials.public.footer')
         </div>
 
         @stack('scripts')

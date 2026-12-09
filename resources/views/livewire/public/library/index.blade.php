@@ -96,26 +96,27 @@ new #[Layout('layouts.public')] class extends Component
 }; ?>
 
 <x-slot name="header">
-    <h1 class="text-xl font-semibold text-gray-800">Perpustakaan Digital Arsip Pekerjaan</h1>
-    <p class="mt-1 text-sm text-gray-500">Pilih pekerjaan untuk melihat dokumen yang telah dipublikasikan untuk umum.</p>
+    <p class="pu-badge"><span class="h-1.5 w-1.5 rounded-full bg-pu-gold pu-pulse"></span> Perpustakaan Digital</p>
+    <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Arsip Dokumen Pekerjaan</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-600">Pilih pekerjaan untuk melihat dokumen yang telah dipublikasikan untuk umum oleh BBWS Nusa Tenggara II.</p>
 </x-slot>
 
 <div class="space-y-6">
-    <div class="bg-white shadow-sm rounded-lg p-4">
+    <div class="pu-card p-4 sm:p-5 -mt-14 relative anim-up" style="--d: 80ms">
         <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
             <div class="col-span-2">
-                <label for="search" class="block text-xs font-medium text-gray-500">Cari</label>
+                <label for="search" class="block text-xs font-semibold text-slate-500">Cari</label>
                 <input
                     type="search"
                     id="search"
                     wire:model.live.debounce.400ms="search"
                     placeholder="Nama pekerjaan, kode, atau judul dokumen..."
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pu-navy-500 focus:ring-pu-navy-500 text-sm"
+                    class="mt-1 pu-input"
                 >
             </div>
             <div>
-                <label for="workTypeId" class="block text-xs font-medium text-gray-500">Jenis Pekerjaan</label>
-                <select id="workTypeId" wire:model.live="workTypeId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pu-navy-500 focus:ring-pu-navy-500 text-sm">
+                <label for="workTypeId" class="block text-xs font-semibold text-slate-500">Jenis Pekerjaan</label>
+                <select id="workTypeId" wire:model.live="workTypeId" class="mt-1 pu-input">
                     <option value="">Semua jenis</option>
                     @foreach ($workTypeOptions as $id => $name)
                         <option value="{{ $id }}">{{ $name }}</option>
@@ -123,8 +124,8 @@ new #[Layout('layouts.public')] class extends Component
                 </select>
             </div>
             <div>
-                <label for="fiscalYear" class="block text-xs font-medium text-gray-500">Tahun Anggaran</label>
-                <select id="fiscalYear" wire:model.live="fiscalYear" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pu-navy-500 focus:ring-pu-navy-500 text-sm">
+                <label for="fiscalYear" class="block text-xs font-semibold text-slate-500">Tahun Anggaran</label>
+                <select id="fiscalYear" wire:model.live="fiscalYear" class="mt-1 pu-input">
                     <option value="">Semua tahun</option>
                     @foreach ($fiscalYearOptions as $year)
                         <option value="{{ $year }}">{{ $year }}</option>
@@ -132,8 +133,8 @@ new #[Layout('layouts.public')] class extends Component
                 </select>
             </div>
             <div>
-                <label for="regency" class="block text-xs font-medium text-gray-500">Kabupaten/Kota</label>
-                <select id="regency" wire:model.live="regency" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pu-navy-500 focus:ring-pu-navy-500 text-sm">
+                <label for="regency" class="block text-xs font-semibold text-slate-500">Kabupaten/Kota</label>
+                <select id="regency" wire:model.live="regency" class="mt-1 pu-input">
                     <option value="">Semua lokasi</option>
                     @foreach ($regencyOptions as $name)
                         <option value="{{ $name }}">{{ $name }}</option>
@@ -141,8 +142,8 @@ new #[Layout('layouts.public')] class extends Component
                 </select>
             </div>
             <div>
-                <label for="sort" class="block text-xs font-medium text-gray-500">Urutkan</label>
-                <select id="sort" wire:model.live="sort" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-pu-navy-500 focus:ring-pu-navy-500 text-sm">
+                <label for="sort" class="block text-xs font-semibold text-slate-500">Urutkan</label>
+                <select id="sort" wire:model.live="sort" class="mt-1 pu-input">
                     <option value="terbaru">Tahun terbaru</option>
                     <option value="nama">Nama A-Z</option>
                     <option value="dokumen">Dokumen terbanyak</option>
@@ -153,13 +154,14 @@ new #[Layout('layouts.public')] class extends Component
         <div class="mt-3 flex items-center justify-between text-xs text-gray-500">
             <span>{{ $works->total() }} pekerjaan</span>
             @if ($filtering)
-                <button type="button" wire:click="resetFilters" class="text-pu-navy-600 hover:underline">Hapus filter</button>
+                <button type="button" wire:click="resetFilters" class="font-semibold text-pu-navy-600 hover:underline">Hapus filter</button>
             @endif
         </div>
     </div>
 
     @if ($works->isEmpty())
-        <div class="bg-white shadow-sm rounded-lg p-8 text-center text-gray-400 italic">
+        <div class="pu-card p-10 text-center text-slate-400 anim-up">
+            <img src="{{ asset('images/logo-pu-mark-192.png') }}" alt="" class="mx-auto mb-4 h-10 w-10 opacity-40">
             @if ($filtering)
                 Tidak ada pekerjaan yang cocok dengan pencarian atau filter ini.
             @else
@@ -167,14 +169,17 @@ new #[Layout('layouts.public')] class extends Component
             @endif
         </div>
     @else
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
             @foreach ($works as $work)
-                <div wire:key="work-{{ $work->id }}" class="bg-white shadow-sm rounded-lg overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                    <a href="{{ route('public.library.work', $work) }}" wire:navigate class="relative block aspect-[3/4] overflow-hidden bg-pu-navy-50">
+                <div wire:key="work-{{ $work->id }}" class="group pu-card pu-card-hover overflow-hidden flex flex-col anim-up" style="--d: {{ min($loop->index, 9) * 60 }}ms">
+                    <a href="{{ route('public.library.work', $work) }}" wire:navigate class="pu-zoom relative block aspect-[3/4] overflow-hidden bg-gradient-to-br from-pu-navy-50 to-white">
                         @if ($work->coverUrl())
                             <img src="{{ $work->coverUrl() }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">
                         @else
-                            <div class="absolute inset-0 flex items-center justify-center text-pu-navy-200 text-xs">Tanpa cover</div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-pu-navy-300 text-[11px]">
+                                <img src="{{ asset('images/logo-pu-mark-192.png') }}" alt="" class="h-10 w-10 opacity-30">
+                                Tanpa cover
+                            </div>
                         @endif
                     </a>
 
@@ -182,8 +187,8 @@ new #[Layout('layouts.public')] class extends Component
                         <p class="text-[11px] text-gray-400 truncate">
                             {{ $work->code }}@if ($work->fiscal_year) &middot; TA {{ $work->fiscal_year }}@endif
                         </p>
-                        <h2 class="mt-1 text-sm font-medium text-gray-900 leading-snug line-clamp-3">
-                            <a href="{{ route('public.library.work', $work) }}" wire:navigate class="hover:text-pu-navy-600">{{ $work->name }}</a>
+                        <h2 class="mt-1 text-sm font-bold text-slate-900 leading-snug line-clamp-3">
+                            <a href="{{ route('public.library.work', $work) }}" wire:navigate class="group-hover:text-pu-navy">{{ $work->name }}</a>
                         </h2>
 
                         @if ($work->workType || $work->regency)

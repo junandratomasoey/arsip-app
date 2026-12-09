@@ -42,17 +42,19 @@ new #[Layout('layouts.public')] class extends Component
 
 <div class="space-y-6">
     <div>
-        <a href="{{ route('public.library.index') }}" wire:navigate class="text-sm text-gray-500 hover:text-gray-700">&larr; Kembali ke daftar pekerjaan</a>
+        <a href="{{ route('public.library.index') }}" wire:navigate class="text-sm font-semibold text-slate-500 hover:text-pu-navy">&larr; Kembali ke daftar pekerjaan</a>
     </div>
 
-    <div class="bg-white shadow-sm rounded-lg overflow-hidden sm:flex">
+    <div class="pu-card overflow-hidden sm:flex anim-up" style="--d: 0ms">
         @if ($work->coverUrl())
-            <img src="{{ $work->coverUrl() }}" alt="" class="w-full h-48 sm:w-56 sm:h-auto object-cover shrink-0">
+            <div class="pu-zoom relative w-full aspect-[3/4] sm:w-56 shrink-0 overflow-hidden">
+                <img src="{{ $work->coverUrl() }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+            </div>
         @endif
 
         <div class="p-6 flex-1">
             <p class="text-xs text-gray-400">{{ $work->code }}</p>
-            <h1 class="mt-1 text-lg font-semibold text-gray-900">{{ $work->name }}</h1>
+            <h1 class="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">{{ $work->name }}</h1>
 
             <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                 @if ($work->workType)
@@ -83,9 +85,9 @@ new #[Layout('layouts.public')] class extends Component
         </div>
     </div>
 
-    <div class="bg-white shadow-sm rounded-lg p-6">
+    <div class="pu-card p-6 anim-up" style="--d: 80ms">
         <div class="flex items-center justify-between gap-4">
-            <h2 class="font-medium text-gray-900">Dokumen Publik</h2>
+            <h2 class="text-lg font-extrabold tracking-tight text-pu-navy">Dokumen Publik</h2>
             <span class="text-xs font-medium rounded px-2 py-0.5 bg-emerald-100 text-emerald-700">{{ $total }} dokumen</span>
         </div>
 
@@ -95,14 +97,14 @@ new #[Layout('layouts.public')] class extends Component
 
         @foreach ($groups as $phaseName => $documents)
             <div class="mt-5">
-                <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ $phaseName !== '' ? $phaseName : 'Tanpa fase' }}</h3>
+                <h3 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-pu-gold-700"><span class="h-1.5 w-1.5 rounded-full bg-pu-gold"></span>{{ $phaseName !== '' ? $phaseName : 'Tanpa fase' }}</h3>
 
                 <ul class="mt-2 divide-y divide-gray-100 border-t border-gray-100">
                     @foreach ($documents as $document)
                         <li wire:key="document-{{ $document->id }}">
-                            <a href="{{ route('public.library.show', $document) }}" wire:navigate class="flex items-start justify-between gap-4 py-3 group">
+                            <a href="{{ route('public.library.show', $document) }}" wire:navigate class="flex items-start justify-between gap-4 rounded-lg px-2 -mx-2 py-3 group transition hover:bg-pu-navy-50/60">
                                 <div>
-                                    <p class="text-sm font-medium text-gray-800 group-hover:text-pu-navy-600">{{ $document->title }}</p>
+                                    <p class="text-sm font-bold text-slate-800 group-hover:text-pu-navy">{{ $document->title }}</p>
                                     @if ($document->description)
                                         <p class="mt-1 text-sm text-gray-500 line-clamp-2">{{ $document->description }}</p>
                                     @endif

@@ -110,6 +110,9 @@ class MysqlSmokeTest extends TestCase
         $this->get('/pustaka?urut=nama')->assertOk()->assertSeeInOrder(['Bendungan Uji Smoke', 'Pantai Publik Smoke']);
         $this->get('/pustaka')->assertOk()->assertDontSee('Kabupaten Rahasia Smoke')->assertDontSee('1999');
 
+        // Beranda hanya menampilkan pekerjaan publik.
+        $this->get('/')->assertOk()->assertSee('Pantai Publik Smoke')->assertDontSee('Pantai Internal Smoke')->assertDontSee('Embung Tertutup Smoke');
+
         // Form pekerjaan menyimpan pilihan visibilitas.
         $this->actingAs($this->admin());
         \Livewire\Volt\Volt::test('admin.works.form', ['work' => $hidden])

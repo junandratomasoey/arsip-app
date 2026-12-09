@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::view('/', 'welcome');
+Route::get('/', \App\Http\Controllers\HomeController::class)->name('home');
 
 Volt::route('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])

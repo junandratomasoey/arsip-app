@@ -108,7 +108,7 @@ new #[Layout('layouts.public')] class extends Component
 
 <div class="space-y-6">
     <div>
-        <a href="{{ route('public.library.work', $document->work) }}" wire:navigate class="text-sm text-gray-500 hover:text-gray-700">&larr; Kembali ke {{ $document->work->name }}</a>
+        <a href="{{ route('public.library.work', $document->work) }}" wire:navigate class="text-sm font-semibold text-slate-500 hover:text-pu-navy">&larr; Kembali ke {{ $document->work->name }}</a>
     </div>
 
     @if (session('status'))
@@ -117,14 +117,14 @@ new #[Layout('layouts.public')] class extends Component
         </div>
     @endif
 
-    <div class="bg-white shadow-sm rounded-lg p-6">
+    <div class="pu-card p-6 anim-up" style="--d: 0ms">
         <div class="flex items-start gap-4">
             @if ($document->work->coverUrl())
                 <img src="{{ $document->work->coverUrl() }}" alt="" class="w-24 h-24 rounded-md object-cover shrink-0 border border-gray-100">
             @endif
             <div class="flex-1">
                 <div class="flex items-start justify-between gap-4">
-                    <h1 class="text-lg font-semibold text-gray-900">{{ $document->title }}</h1>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">{{ $document->title }}</h1>
                     <span class="shrink-0 text-[10px] font-semibold uppercase tracking-wide rounded px-1.5 py-0.5 bg-emerald-100 text-emerald-700">Publik</span>
                 </div>
 
@@ -162,8 +162,8 @@ new #[Layout('layouts.public')] class extends Component
         </dl>
     </div>
 
-    <div class="bg-white shadow-sm rounded-lg p-6">
-        <h2 class="font-medium text-gray-900 mb-3">Berkas</h2>
+    <div class="pu-card p-6 anim-up" style="--d: 80ms">
+        <h2 class="text-lg font-extrabold tracking-tight text-pu-navy mb-3">Berkas</h2>
 
         @if ($document->files->isEmpty())
             <p class="text-sm text-gray-400 italic">Belum ada berkas untuk dokumen ini.</p>
@@ -190,9 +190,9 @@ new #[Layout('layouts.public')] class extends Component
         @endif
     </div>
 
-    <div class="bg-white shadow-sm rounded-lg p-6">
+    <div class="pu-card p-6 anim-up" style="--d: 160ms">
         <div class="flex items-center justify-between">
-            <h2 class="font-medium text-gray-900">Peminjaman Dokumen</h2>
+            <h2 class="text-lg font-extrabold tracking-tight text-pu-navy">Peminjaman Dokumen</h2>
             @unless ($showBorrowForm)
                 <button type="button" wire:click="startBorrow" class="text-sm text-pu-navy-600 hover:underline">Ajukan Peminjaman</button>
             @endunless

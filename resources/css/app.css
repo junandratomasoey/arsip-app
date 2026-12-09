@@ -5,3 +5,141 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* ------------------------------------------------------------------
+ * Tema publik SIARPU NT II (warna Kementerian PU) + animasi ringan.
+ * Semua animasi murni CSS dan hanya berjalan saat elemen MASUK ke DOM,
+ * sehingga aman terhadap morph Livewire (filter/paginasi tidak memicu
+ * ulang animasi kartu yang sudah tampil). Pengguna yang memilih
+ * "kurangi gerakan" di sistem operasinya tidak mendapat animasi.
+ * ------------------------------------------------------------------ */
+@layer components {
+    .pu-page-bg {
+        background-color: #f2f7fc;
+        background-image:
+            radial-gradient(60rem 30rem at 100% -10%, rgba(253, 183, 20, 0.10), transparent 60%),
+            radial-gradient(50rem 30rem at -10% 0%, rgba(32, 51, 104, 0.08), transparent 60%);
+    }
+
+    .pu-card {
+        @apply bg-white rounded-2xl shadow-sm ring-1 ring-slate-200/70;
+    }
+
+    .pu-card-hover {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .pu-card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px -12px rgba(32, 51, 104, 0.28);
+    }
+
+    .pu-badge {
+        @apply inline-flex items-center gap-2 rounded-full bg-pu-navy-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-pu-navy-600 ring-1 ring-pu-navy-100;
+    }
+
+    .pu-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-pu-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-pu-navy-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-pu-gold focus-visible:ring-offset-2;
+    }
+
+    .pu-btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pu-navy ring-1 ring-slate-200 transition hover:ring-pu-navy-200 hover:bg-pu-navy-50;
+    }
+
+    .pu-input {
+        @apply block w-full rounded-xl border-slate-200 bg-white text-sm shadow-sm focus:border-pu-navy-400 focus:ring-pu-navy-400;
+    }
+}
+
+@keyframes pu-fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pu-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes pu-wave-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@keyframes pu-float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -12px, 0); }
+}
+
+@keyframes pu-pulse-soft {
+    0%, 100% { opacity: 0.55; transform: scale(0.97); }
+    50% { opacity: 1; transform: scale(1); }
+}
+
+/* Masuk saat halaman tampil; jeda bertahap lewat style="--d: 120ms". */
+.anim-up {
+    animation: pu-fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+}
+
+.anim-in {
+    animation: pu-fade-in 0.8s ease both;
+    animation-delay: var(--d, 0ms);
+}
+
+/* Muncul saat digulir (browser modern). Browser lama: langsung tampil. */
+@supports (animation-timeline: view()) {
+    .anim-scroll {
+        animation: pu-fade-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+    }
+}
+
+/* Ombak latar: path digandakan selebar 200% lalu digeser -50%. */
+.pu-wave {
+    position: absolute;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    animation: pu-wave-x var(--wave-speed, 22s) linear infinite;
+}
+.pu-wave--slow { --wave-speed: 34s; }
+
+.pu-float {
+    animation: pu-float var(--float-speed, 7s) ease-in-out infinite;
+    animation-delay: var(--d, 0ms);
+}
+
+.pu-pulse {
+    animation: pu-pulse-soft 2.4s ease-in-out infinite;
+}
+
+/* Kata yang berganti di judul beranda. */
+.pu-rotator {
+    display: inline-block;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.pu-rotator.is-out {
+    opacity: 0;
+    transform: translateY(0.35em);
+}
+
+/* Gambar cover membesar halus saat kartu disorot. */
+.pu-zoom img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pu-zoom:hover img {
+    transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-up, .anim-in, .anim-scroll, .pu-wave, .pu-float, .pu-pulse {
+        animation: none !important;
+    }
+    .pu-rotator, .pu-card-hover, .pu-zoom img {
+        transition: none !important;
+    }
+    .pu-card-hover:hover, .pu-zoom:hover img {
+        transform: none;
+    }
+}
